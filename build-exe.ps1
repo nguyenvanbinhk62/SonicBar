@@ -1,6 +1,6 @@
 # Build SonicBar. Ket qua (ghi de ban cu):
 #   build\SonicBar\SonicBar.exe                  launcher nho (~vai tram KB): lan dau tai SonicBar tu GitHub release roi chay
-#   build\release\SonicBar-<ver>-win-x64.zip     goi day du, dang len GitHub release (kem file .sha256)
+#   release\SonicBar-<ver>-win-x64.zip           goi day du (kem file .sha256), commit + push len repo: launcher tai tu day
 # SonicBar chi cai qua GitHub: khong co ban offline.
 # Dung .NET SDK portable trong .tools\dotnet (cai bang dotnet-install.ps1, khong can admin).
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,8 @@ function Invoke-Dotnet { & $dotnet @args; if ($LASTEXITCODE -ne 0) { throw "dotn
 $stage = Join-Path $build 'stage'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 Invoke-Dotnet publish $app -c Release -r win-x64 --self-contained true -o $stage -p:DebugType=none
-$release = Join-Path $build 'release'
+# Nam o thu muc release\ cua repo (khong phai build\) de commit len GitHub. Ban cu bi xoa: chi giu ban moi nhat.
+$release = Join-Path $root 'release'
 New-Item -ItemType Directory -Force $release | Out-Null
 Get-ChildItem $release -Filter 'SonicBar-*-win-x64.zip*' | Remove-Item -Force
 $zip = Join-Path $release "SonicBar-$version-win-x64.zip"
@@ -29,11 +30,12 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText("$zip.sha256", "$hash  $(Split-Path $zip -Leaf)`n")
 Remove-Item $stage -Recurse -Force
+if ((Get-Item $zip).Length -ge 100MB) { Write-Warning "Goi zip >= 100 MB: GitHub se tu choi khi push. Can giam dung luong goi." }
 
 # 2. Launcher nho.
 $launcher = Join-Path $build 'SonicBar'
 if (Test-Path $launcher) { Remove-Item $launcher -Recurse -Force }
 Invoke-Dotnet build (Join-Path $root 'src\SonicBar.Launcher\SonicBar.Launcher.csproj') -c Release -o $launcher
 
-Get-ChildItem $build -Recurse -File -Include SonicBar.exe, *.zip, *.sha256 |
+Get-ChildItem $build, $release -Recurse -File -Include SonicBar.exe, *.zip, *.sha256 |
     Select-Object @{n='File';e={$_.FullName.Substring($root.Length+1)}}, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}, LastWriteTime

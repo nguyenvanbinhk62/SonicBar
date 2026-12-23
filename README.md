@@ -108,15 +108,17 @@ Kết quả nằm trong `build\`:
 | File | Dùng để |
 | --- | --- |
 | `build\SonicBar\SonicBar.exe` | Launcher phát cho người dùng |
-| `build\release\SonicBar-<phiên bản>-win-x64.zip` | Gói app đầy đủ |
-| `build\release\SonicBar-<phiên bản>-win-x64.zip.sha256` | Mã kiểm tra của gói |
+| `release\SonicBar-<phiên bản>-win-x64.zip` | Gói app đầy đủ (nằm ngay trong repo, không phải `build\`) |
+| `release\SonicBar-<phiên bản>-win-x64.zip.sha256` | Mã kiểm tra của gói |
 
 ### Phát hành bản mới
 
 1. Đổi `<Version>` trong [src/SonicBar/SonicBar.csproj](src/SonicBar/SonicBar.csproj), rồi chạy `.\build-exe.ps1`.
-2. Tạo Release trên GitHub với tag `v<phiên bản>` (ví dụ `v2.1.1`).
-3. Đính kèm 3 file trong bảng trên. Launcher chỉ nhận gói có tên đúng mẫu `SonicBar-x.y.z-win-x64.zip`
-   và có mã SHA-256 khớp, nên phải đính kèm cả file `.sha256`.
+   Script tự xóa gói cũ trong `release\` và tạo gói mới.
+2. Commit và push thư mục `release\` (cả file `.zip` và `.sha256`) lên nhánh `main` bằng GitHub Desktop hoặc git.
+   Launcher đọc thư mục `release` trên nhánh `main`, lấy gói có phiên bản cao nhất theo tên
+   `SonicBar-x.y.z-win-x64.zip` và chỉ cài khi mã SHA-256 khớp với file `.sha256` đi kèm.
+3. Gói zip phải nhỏ hơn 100 MB (giới hạn mỗi file của GitHub). Không upload qua trình duyệt vì web chỉ nhận file đến 25 MB.
 
 ### Cấu trúc mã nguồn
 

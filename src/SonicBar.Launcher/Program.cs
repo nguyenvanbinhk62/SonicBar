@@ -18,18 +18,21 @@ using System.Windows.Forms;
 namespace SonicBar.Launcher;
 
 /// <summary>
-/// Starts SonicBar from %LOCALAPPDATA%\SonicBar\app, downloading it from the GitHub releases first when it
-/// is not there yet or when a newer release is out. Every download is checked against the SHA-256 GitHub
-/// publishes for it (or a .sha256 file beside it); an unchecked download is never unpacked.
+/// Starts SonicBar from %LOCALAPPDATA%\SonicBar\app, downloading it first from the release folder of the
+/// GitHub repo (release/SonicBar-x.y.z-win-x64.zip on the main branch) when it is not there yet or when a
+/// newer package is there. Every download is checked against the .sha256 file beside it; an unchecked
+/// download is never unpacked.
 /// </summary>
 static class Program
 {
     const string Repo = "nguyenvanbinhk62/SonicBar";
+    const string Branch = "main";
+    const string Folder = "release";
     // SONICBAR_RELEASE_API points elsewhere for testing (a local copy of GitHub's answer).
     static readonly string LatestApi = Environment.GetEnvironmentVariable("SONICBAR_RELEASE_API")
-                                       ?? "https://api.github.com/repos/" + Repo + "/releases/latest";
-    public const string ReleasesPage = "https://github.com/" + Repo + "/releases";
-    static readonly Regex AssetName = new(@"^SonicBar-[\d.]+-win-x64\.zip$", RegexOptions.IgnoreCase);
+                                       ?? "https://api.github.com/repos/" + Repo + "/contents/" + Folder + "?ref=" + Branch;
+    public const string ReleasesPage = "https://github.com/" + Repo + "/tree/" + Branch + "/" + Folder;
+    static readonly Regex AssetName = new(@"^SonicBar-([\d.]+)-win-x64\.zip$", RegexOptions.IgnoreCase);
 
     public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SonicBar");
     public static readonly string AppDir = Path.Combine(Root, "app");
@@ -68,8 +71,8 @@ static class Program
         if (installed != null && (latest == null || latest.Version <= installed)) return Launch(args);
         if (latest == null)
         {
-            Fail(L("Trên GitHub chưa có bản phát hành SonicBar nào (cần file SonicBar-x.y.z-win-x64.zip).",
-                   "There is no SonicBar release on GitHub yet (it needs a SonicBar-x.y.z-win-x64.zip)."));
+            Fail(L("Thư mục release trên GitHub chưa có gói SonicBar nào (cần file SonicBar-x.y.z-win-x64.zip kèm .sha256).",
+                   "The release folder on GitHub holds no SonicBar package yet (it needs a SonicBar-x.y.z-win-x64.zip and its .sha256)."));
             return 1;
         }
 
@@ -143,18 +146,26 @@ static class Program
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestApi);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var response = await http.SendAsync(request).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.NotFound) return null;   // no release published yet
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;   // no release folder pushed yet
         response.EnsureSuccessStatusCode();
-        GhRelease gh;
+        GhFile[] files;
         using (var body = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-            gh = (GhRelease)new DataContractJsonSerializer(typeof(GhRelease)).ReadObject(body);
+            files = (GhFile[])new DataContractJsonSerializer(typeof(GhFile[])).ReadObject(body) ?? Array.Empty<GhFile>();
 
-        var version = Normalize(gh.Tag);
-        var zip = gh.Assets?.FirstOrDefault(a => a.Name != null && AssetName.IsMatch(a.Name));
-        if (version == null || zip?.Url == null) return null;
-        string? sha = zip.Digest != null && zip.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? zip.Digest.Substring(7) : null;
-        var shaFile = gh.Assets!.FirstOrDefault(a => string.Equals(a.Name, zip.Name + ".sha256", StringComparison.OrdinalIgnoreCase));
-        return new Release(version, gh.Tag!, zip.Name!, new Uri(zip.Url), zip.Size, sha, shaFile?.Url == null ? null : new Uri(shaFile.Url));
+        // The newest SonicBar-x.y.z-win-x64.zip in the folder, with its .sha256 beside it.
+        var newest = files
+            .Where(f => f.Type == "file" && f.Name != null && f.Url != null)
+            .Select(f => (File: f, Match: AssetName.Match(f.Name!)))
+            .Where(x => x.Match.Success)
+            .Select(x => (x.File, Version: Normalize(x.Match.Groups[1].Value)))
+            .Where(x => x.Version != null)
+            .OrderByDescending(x => x.Version)
+            .FirstOrDefault();
+        if (newest.File == null) return null;
+        var zip = newest.File;
+        var shaFile = files.FirstOrDefault(f => f.Url != null && string.Equals(f.Name, zip.Name + ".sha256", StringComparison.OrdinalIgnoreCase));
+        return new Release(newest.Version!, "v" + newest.Version!.ToString(3), zip.Name!, new Uri(zip.Url!), zip.Size, null,
+                           shaFile == null ? null : new Uri(shaFile.Url!));
     }
 
     /// <summary>Downloads, checks and unpacks a release into the app folder; reports 0-1 progress and a status line.</summary>
@@ -247,20 +258,14 @@ static class Program
 
 public sealed record Release(Version Version, string Tag, string Name, Uri Url, long Size, string? Sha256, Uri? ShaFile);
 
+/// <summary>One entry of GitHub's contents API for a folder.</summary>
 [DataContract]
-sealed class GhRelease
-{
-    [DataMember(Name = "tag_name")] public string? Tag { get; set; }
-    [DataMember(Name = "assets")] public GhAsset[]? Assets { get; set; }
-}
-
-[DataContract]
-sealed class GhAsset
+sealed class GhFile
 {
     [DataMember(Name = "name")] public string? Name { get; set; }
-    [DataMember(Name = "browser_download_url")] public string? Url { get; set; }
+    [DataMember(Name = "type")] public string? Type { get; set; }
+    [DataMember(Name = "download_url")] public string? Url { get; set; }
     [DataMember(Name = "size")] public long Size { get; set; }
-    [DataMember(Name = "digest")] public string? Digest { get; set; }
 }
 
 /// <summary>The small window shown while a release downloads.</summary>

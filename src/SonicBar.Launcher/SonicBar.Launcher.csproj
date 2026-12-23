@@ -2,8 +2,8 @@
 
   <!--
     SonicBar.exe as handed out: a small launcher (a few hundred KB) on .NET Framework 4.8, which every
-    Windows SonicBar runs on (10 2004 and later) already has. The first time it downloads the latest
-    release (SonicBar-x.y.z-win-x64.zip) from GitHub, checks its SHA-256 and unpacks it to
+    Windows SonicBar runs on (10 2004 and later) already has. The first time it downloads the newest
+    package (release/SonicBar-x.y.z-win-x64.zip in the GitHub repo), checks its SHA-256 and unpacks it to
     %LOCALAPPDATA%\SonicBar\app; afterwards it starts that copy, updating it first when GitHub has a
     newer one. Offline, it starts what it has.
   -->

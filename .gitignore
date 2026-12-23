@@ -6,6 +6,10 @@ artifacts/
 publish/
 *.zip
 *.sha256
+# Goi cai dat trong thu muc release/ DUOC dua len GitHub: launcher tai SonicBar tu day.
+!/release/
+!/release/*.zip
+!/release/*.sha256
 
 # .NET SDK portable (cai bang dotnet-install.ps1, ~775 MB) - khong dua len GitHub
 .tools/
