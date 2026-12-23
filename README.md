@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nguyenvanbinhk62/SonicBar/releases/latest"><b>⬇ Tải SonicBar</b></a>
+  <a href="https://github.com/nguyenvanbinhk62/SonicBar/tree/main/release"><b>⬇ Tải SonicBar</b></a>
   · Windows 10 (2004 trở lên) / Windows 11, 64-bit
   · <a href="#english">English</a>
 </p>
@@ -18,7 +18,7 @@
 
 ## Cài đặt
 
-1. Vào [Releases](https://github.com/nguyenvanbinhk62/SonicBar/releases/latest), tải **`SonicBar.exe`** (chỉ khoảng 50 KB).
+1. Vào [Releases](https://github.com/nguyenvanbinhk62/SonicBar/tree/main/release), tải **`SonicBar.exe`** (chỉ khoảng 50 KB).
 2. Chạy file đó. Lần đầu, SonicBar tự tải bản mới nhất từ GitHub (~80 MB), **kiểm tra mã SHA-256**,
    cài vào `%LOCALAPPDATA%\SonicBar\app` rồi mở app.
 3. Từ lần sau, mở `SonicBar.exe` là chạy ngay. Khi GitHub có bản mới hơn, nó tự cập nhật trước khi mở.
@@ -147,7 +147,7 @@ ba (SkiaSharp, Svg.Skia, Vortice…) giữ giấy phép riêng của chúng, kè
 an RGB LED strip, synced karaoke lyrics and a mini player next to the tray. It works with any app that
 reports to Windows Media Session (Spotify, browsers, Media Player…) and with VLC.
 
-**Install:** download `SonicBar.exe` (~50 KB) from [Releases](https://github.com/nguyenvanbinhk62/SonicBar/releases/latest)
+**Install:** download `SonicBar.exe` (~50 KB) from [Releases](https://github.com/nguyenvanbinhk62/SonicBar/tree/main/release)
 and run it. On first run it downloads the latest release from GitHub, verifies its SHA-256, installs it to
 `%LOCALAPPDATA%\SonicBar\app` and starts it; later runs update it when a newer release is out.
 Windows 10 2004+ or Windows 11, 64-bit. No admin rights, no .NET install needed.

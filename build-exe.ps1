@@ -36,6 +36,8 @@ if ((Get-Item $zip).Length -ge 100MB) { Write-Warning "Goi zip >= 100 MB: GitHub
 $launcher = Join-Path $build 'SonicBar'
 if (Test-Path $launcher) { Remove-Item $launcher -Recurse -Force }
 Invoke-Dotnet build (Join-Path $root 'src\SonicBar.Launcher\SonicBar.Launcher.csproj') -c Release -o $launcher
+# Ban sao trong release\ de nguoi dung tai SonicBar.exe tu GitHub (README tro toi thu muc nay).
+Copy-Item (Join-Path $launcher 'SonicBar.exe') (Join-Path $release 'SonicBar.exe') -Force
 
 Get-ChildItem $build, $release -Recurse -File -Include SonicBar.exe, *.zip, *.sha256 |
     Select-Object @{n='File';e={$_.FullName.Substring($root.Length+1)}}, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}, LastWriteTime
