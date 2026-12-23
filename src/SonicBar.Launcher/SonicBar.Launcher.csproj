@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SonicBar.exe as handed out: a small launcher (a few hundred KB) on .NET Framework 4.8, which every
+    Windows SonicBar runs on (10 2004 and later) already has. The first time it downloads the latest
+    release (SonicBar-x.y.z-win-x64.zip) from GitHub, checks its SHA-256 and unpacks it to
+    %LOCALAPPDATA%\SonicBar\app; afterwards it starts that copy, updating it first when GitHub has a
+    newer one. Offline, it starts what it has.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>SonicBar</AssemblyName>
+    <RootNamespace>SonicBar.Launcher</RootNamespace>
+    <ApplicationIcon>..\SonicBar\Assets\SonicBar.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>2.1.0</Version>
+    <Product>SonicBar</Product>
+    <AssemblyTitle>SonicBar</AssemblyTitle>
+    <Description>SonicBar launcher: downloads and starts SonicBar</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+</Project>

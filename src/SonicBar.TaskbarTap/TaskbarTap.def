@@ -1,0 +1,5 @@
+LIBRARY "SonicBar.TaskbarTap.dll"
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE
+    TapHookProc

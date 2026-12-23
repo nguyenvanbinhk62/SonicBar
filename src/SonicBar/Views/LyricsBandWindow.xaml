@@ -1,0 +1,21 @@
+<Window x:Class="SonicBar.Views.LyricsBandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:SonicBar.Views"
+        Title="SonicBar Lyrics"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="False"
+        Focusable="False" IsHitTestVisible="False"
+        Left="-20000" Top="-20000" Width="600" Height="30"
+        UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <Grid x:Name="Root" Opacity="0" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="RootShift" />
+        </Grid.RenderTransform>
+        <!-- One line at a time on a horizontal taskbar, a word per row on a vertical one. -->
+        <v:LyricsPresenter x:Name="LineLyrics" />
+        <v:WordStackPresenter x:Name="StackLyrics" Margin="2,6" Visibility="Collapsed" />
+    </Grid>
+</Window>

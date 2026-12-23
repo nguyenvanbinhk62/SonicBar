@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+build/
+artifacts/
+publish/
+*.zip
+*.sha256
+
+# .NET SDK portable (cai bang dotnet-install.ps1, ~775 MB) - khong dua len GitHub
+.tools/
+
+# IDE / he dieu hanh
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Log va du lieu chay thu
+*.log
+TestResults/

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SonicBar/SonicBar.csproj" />
+    <Project Path="src/SonicBar.Launcher/SonicBar.Launcher.csproj" />
+  </Folder>
+</Solution>

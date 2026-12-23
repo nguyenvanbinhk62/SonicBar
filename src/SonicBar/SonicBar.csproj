@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>SonicBar</AssemblyName>
+    <RootNamespace>SonicBar</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SonicBar.ico</ApplicationIcon>
+    <Version>2.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- SonicBar carries its own English/Vietnamese strings: the framework's translated messages for
+         other languages only make the exe bigger. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Product>SonicBar</Product>
+    <Description>Full-width music bar with seekbar and synced lyrics</Description>
+    <!-- WPF0001: Fluent ThemeMode is still flagged experimental.
+         WFO0003: WPF reads DPI awareness from the manifest; the WinForms API it suggests does not apply. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\SonicBar.ico" />
+    <!-- Free OFL fonts with Vietnamese support; their licenses ship next to the app. -->
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <None Include="Assets\Fonts\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Pinyin readings for the romanizer, from the Unicode Unihan database (kMandarin); its license ships too. -->
+    <EmbeddedResource Include="Assets\Data\pinyin.txt.gz" LogicalName="SonicBar.pinyin.txt.gz" />
+    <!-- The sample skins (repo's skins folder), written out when the user asks for them. -->
+    <EmbeddedResource Include="..\..\skins\*.hlsl" LogicalName="SonicBar.Skins.%(Filename)%(Extension)" Visible="false" />
+    <None Include="Assets\Data\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The native module that clears the Windows 11 taskbar's XAML background from inside
+       Explorer (see src/SonicBar.TaskbarTap). Built with MSVC and embedded; SonicBar writes
+       it out to its data folder when it is needed. -->
+  <PropertyGroup>
+    <TaskbarTapSource>$(MSBuildProjectDirectory)\..\SonicBar.TaskbarTap\</TaskbarTapSource>
+    <TaskbarTapOut>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)tap</TaskbarTapOut>
+    <!-- Without MSVC (no Visual Studio installer's vswhere), the helper is skipped: the build still
+         succeeds, only the see-through Windows 11 taskbar is unavailable. Pass -p:SkipTaskbarTap=false to insist. -->
+    <SkipTaskbarTap Condition="'$(SkipTaskbarTap)' == '' and !Exists('$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe')">true</SkipTaskbarTap>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SkipTaskbarTap)' != 'true'">
+    <EmbeddedResource Include="$(TaskbarTapOut)\SonicBar.TaskbarTap.dll" LogicalName="SonicBar.TaskbarTap.dll" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.14" />
+    <!-- Skins drawn on Direct3D 11 (ps_5_0) instead of WPF's ps_3_0 effects, which cap how big a skin can be. -->
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <!-- A skin's layers ("//! layer:", Views/SkinLayers.cs): Lottie animations through Skottie, SVG (still and SMIL
+         animated) through Svg.Skia, pictures and animated GIF/WebP through Skia's codecs; drawn on the CPU. -->
+    <PackageReference Include="SkiaSharp" Version="4.157.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.157.0" />
+    <PackageReference Include="SkiaSharp.Skottie" Version="4.157.0" />
+    <PackageReference Include="Svg.Skia" Version="5.2.4" />
+  </ItemGroup>
+
+  <!-- SkiaSharp and HarfBuzz ship their native symbols (about 120 MB of .pdb) beside their DLLs: never published. -->
+  <Target Name="DropNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="BuildTaskbarTap" BeforeTargets="PrepareForBuild" Inputs="$(TaskbarTapSource)TaskbarTap.cpp;$(TaskbarTapSource)TaskbarTap.def;$(TaskbarTapSource)build.cmd" Outputs="$(TaskbarTapOut)\SonicBar.TaskbarTap.dll" Condition="'$(SkipTaskbarTap)' != 'true'">
+    <Exec Command="&quot;$(TaskbarTapSource)build.cmd&quot; &quot;$(TaskbarTapOut)&quot;" />
+  </Target>
+
+</Project>
